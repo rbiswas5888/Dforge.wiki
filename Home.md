@@ -1,60 +1,108 @@
 # DesignForge AI Wiki
 
-**An AI-native visual design, advanced prototyping, and design-to-code platform.**
+> **An AI-native visual design, advanced prototyping, and design-to-code platform.**
 
-DesignForge AI is a professional design platform intended to bring visual interface design, intelligent AI-assisted editing, realistic interactive prototyping, and production-oriented React code generation into one integrated workflow.
+DesignForge AI brings together a professional object-based design editor, a context-aware AI design engine, an interactive prototype runtime, and a deterministic React/TypeScript compiler. Its core promise is simple: **one editable design document powers the canvas, inspector, AI operations, prototype, and exported code.**
 
-## Overview
+This wiki describes the proposed product architecture, interaction contracts, engineering principles, delivery plan, and quality gates for evolving the existing DesignForge application. It is an implementation blueprint—not a claim that every capability listed here is already shipped.
 
-DesignForge AI is designed for product designers, UX/UI designers, design-system teams, design engineers, and frontend developers.
+## Start here
 
-The platform brings together:
+- [[Product Vision and Principles]]
+- [[System Architecture]]
+- [[Design Engine and Interaction Model]]
+- [[AI Engine]]
+- [[Prototyping Engine]]
+- [[React Compiler and Export]]
+- [[Project Files, Persistence, and Assets]]
+- [[Device Frames and Responsive Design]]
+- [[Quality, Testing, and Roadmap]]
+- [[Engineering Guardrails]]
 
-- **Design Engine:** A professional canvas with frames, layers, vectors, typography, components, design tokens, and responsive layouts.
-- **AI Engine:** Context-aware design generation and editing through validated, reviewable document operations.
-- **Prototyping Engine:** Interactive flows, navigation, variables, conditional logic, overlays, scrolling, and animations.
-- **React Compiler:** Converts supported designs into maintainable React and TypeScript projects.
-- **Project Management:** Native `.dforge` project files, local saving, recovery, asset management, and export.
-- **Extensibility:** A modular architecture designed to support integrations, automation, and optional ecosystem services.
+## Product vision
 
-## Core Architecture
+DesignForge is intended for product designers, UX/UI designers, design-system teams, design engineers, and frontend developers who need to move from an idea to an editable design, a realistic prototype, and maintainable application code without repeatedly rebuilding the same work in disconnected tools.
 
-The canonical design document is the single source of truth for the application.
+### Core capabilities
 
-The canvas renders the document, the properties inspector edits it, the AI Engine proposes validated changes, the Prototyping Engine interprets interaction definitions, and the React Compiler generates application code from supported design semantics.
+| Capability | Intended outcome |
+|---|---|
+| Professional design editor | Object-level editing, layers, components, vectors, typography, layout, styles, and design tokens |
+| Infinite canvas | Pan, zoom, selection, snapping, guides, and efficient rendering for large documents |
+| AI design engine | Convert natural-language intent into validated, reviewable edits to the real design document |
+| Advanced prototyping | Interactive flows, variables, conditions, overlays, scrolling, animation, test scenarios, and a realistic player |
+| Design-to-code compiler | Export supported designs to maintainable React and TypeScript projects |
+| Local-first project ownership | Save, reopen, recover, import, and export portable `.dforge` projects |
+| Extensible ecosystem | MCP integration, adapters, plugins, scripting, and optional services under controlled contracts |
 
-All document changes should pass through a shared command and transaction system to support validation, undo/redo, and consistent updates across the application.
+## The central architecture rule
 
-## Documentation
+**The canonical design document is the source of truth.** The canvas is a projection of it; the properties inspector edits it; AI proposes operations against it; the prototype runtime interprets its interaction graph; and the compiler translates supported semantics into code. These systems must not maintain conflicting copies of design truth.
 
-Use the following pages to explore the platform:
+```mermaid
+flowchart TD
+    User[Designer / Developer] --> Shell[Application Shell]
+    Shell --> Workspace[Design Workspace]
+    Workspace --> Commands[Command and Transaction Engine]
+    Commands <--> Document[Canonical Design Document]
+    Document --> Renderer[Canvas and Layout Renderer]
+    Document --> AI[AI Context and Planning]
+    AI --> Validation[Schema and Scope Validation]
+    Validation --> Commands
+    Document --> Prototype[Prototype Runtime]
+    Document --> Compiler[React / TypeScript Compiler]
+    Document <--> Store[Project Store and Recovery]
+    Prototype --> Player[Preview / Presentation Player]
+    Compiler --> Export[Runnable Exported Project]
+```
 
-1. **Product Vision and Principles** — Product goals, users, and engineering principles.
-2. **System Architecture** — Core engines, module boundaries, and data flows.
-3. **Design Engine and Interaction Model** — Canvas, layers, properties, layout, selection, and micro-interactions.
-4. **AI Engine** — Context retrieval, structured design plans, validation, and AI-assisted editing.
-5. **Prototyping Engine** — Interactive flows, runtime state, transitions, and preview.
-6. **React Compiler and Export** — Code generation, assets, validation, and export diagnostics.
-7. **Project Files, Persistence, and Assets** — Native `.dforge` projects, autosave, recovery, and asset management.
-8. **Device Frames and Responsive Design** — Standard device presets, custom frames, and responsive behavior.
-9. **Quality, Testing, and Roadmap** — Implementation phases, acceptance criteria, and testing strategy.
-10. **Engineering Guardrails** — Protected integrations, compatibility rules, and implementation workflow.
+## Working principles
 
-## Engineering Principles
+1. **Inspect before changing.** Understand the existing repository, dependencies, state management, rendering, persistence, and public contracts before refactoring.
+2. **Prefer working vertical slices.** Complete a capability end-to-end before expanding the interface.
+3. **No decorative controls.** Every visible control in scope must execute real logic or remain hidden/disabled with a clear reason.
+4. **One mutation pipeline.** Manual edits, AI edits, imports, and supported automation must use validated commands and transactions.
+5. **Undo is fundamental.** User-visible operations should be atomic, reversible where practical, and recoverable.
+6. **Local-first by default.** Core design and project workflows should not require cloud connectivity. Remote AI, collaboration, publishing, and shared libraries are optional services with explicit status and consent.
+7. **Deterministic core, AI-assisted judgment.** Geometry, serialization, layout resolution, validation, and code generation should be deterministic wherever possible.
+8. **Familiar interaction conventions, original identity.** Adopt useful industry-standard workflows without copying another product’s branding, proprietary assets, icons, source code, or marketing copy.
+9. **Document limitations honestly.** Unsupported export or prototype semantics must produce diagnostics rather than silently disappearing.
+10. **Test claims.** Performance, compatibility, and parity claims require repeatable tests and recorded results.
 
-- Preserve and extend the existing application instead of replacing working functionality.
-- Use one canonical document model across the design, AI, prototype, and compiler systems.
-- Make every visible control functional or clearly unavailable.
-- Validate document mutations and support undo/redo.
-- Keep core editing workflows local-first wherever practical.
-- Preview meaningful AI-generated changes before applying them.
-- Report unsupported export and prototype features explicitly.
-- Measure performance and verify functionality through automated tests.
-- Preserve existing MCP and AI integration contracts unless changes are explicitly approved.
-- Use DesignForge's own brand identity and avoid copying proprietary assets or source code from other products.
+## Status vocabulary
 
-## Implementation Status
+Use these labels consistently in planning and release notes:
 
-This wiki describes the intended product architecture and implementation requirements. Individual capabilities must be marked as implemented only after their behavior has been verified through appropriate tests.
+- **Implemented** — available and covered by relevant tests.
+- **In progress** — actively being implemented; incomplete behavior is documented.
+- **Planned** — specified but not yet implemented.
+- **Limited** — works for a documented subset of cases.
+- **Blocked** — depends on an unresolved technical or product decision.
 
-**Project principle:** One editable design document. One consistent interaction model. AI-assisted workflows. Realistic prototypes. Maintainable exported code.
+Do not mark a capability implemented solely because its UI exists.
+
+## Suggested implementation order
+
+1. Repository audit, architecture map, and protected integration boundaries.
+2. Canonical document model, command/transaction engine, geometry, renderer, and basic editor.
+3. Layers, selection, property inspector, keyboard shortcuts, undo/redo, and local save/recovery.
+4. Layout, tokens, styles, components, variants, and asset handling.
+5. Deterministic React compiler and build diagnostics.
+6. AI planning, validated operations, diff preview, approval, and evaluation.
+7. Prototype runtime, player, animation, variables, conditions, diagnostics, and scenario tests.
+8. Accessibility, performance, import/export coverage, and optional ecosystem services.
+
+See [[Quality, Testing, and Roadmap]] for readiness gates and [[Engineering Guardrails]] for protected contracts.
+
+## Source specifications
+
+This wiki consolidates the following project materials supplied for the DesignForge initiative:
+
+- Design Engine Logical Parameters & Figma-Inspired Interaction Specification
+- DesignForge AI Product Architecture
+- Advanced Design Editor Master Prompt
+- DesignForge Master Prompt
+- Device and Frame Specifications
+- Project README
+
+The original specification documents remain the detailed reference for field-level requirements and acceptance scenarios. Where a detail is not explicitly established in the source material, it should be recorded as a design decision rather than silently treated as settled.
